@@ -1,0 +1,35 @@
+# ===== Công cụ và cờ =====
+CC      = gcc
+AS      = as
+LD      = ld
+CFLAGS  = -m32 -ffreestanding -fno-pie -fno-stack-protector -O2 -Wall -Wextra
+ASFLAGS = --32
+LDFLAGS = -m elf_i386 -T linker.ld
+
+# ===== Đích mặc định: gõ "make" là build ra ISO =====
+all: myos.iso
+
+boot.o: boot.s
+	$(AS) $(ASFLAGS) boot.s -o boot.o
+
+vga.o: vga.h vga.c
+	$(CC)  $(CFLAGS) -c vga.c -o vga.o
+
+kernel.o: kernel.c vga.h
+	$(CC) $(CFLAGS) -c kernel.c -o kernel.o
+
+myos.bin: boot.o vga.o kernel.o linker.ld
+	$(LD) $(LDFLAGS) -o myos.bin boot.o vga.o kernel.o
+
+myos.iso: myos.bin isodir/boot/grub/grub.cfg
+	cp myos.bin isodir/boot/myos.bin
+	grub-mkrescue -o myos.iso isodir
+
+# ===== Tiện ích =====
+run: myos.iso
+	qemu-system-i386 -cdrom myos.iso
+
+clean:
+	rm -f *.o myos.bin myos.iso isodir/boot/myos.bin
+
+.PHONY: all run clean
