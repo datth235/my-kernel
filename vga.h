@@ -3,7 +3,6 @@
 
 #include <stdint.h>
 
-void draw(void);
 void clear(void);
 void putchar(char c);
 void print(const char *s);
