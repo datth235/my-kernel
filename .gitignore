@@ -1,2 +1,8 @@
+isodir
+boot.o
+kernel.o
+myos.bin
+myos.iso
+vga.o
 claude.md
 .claude/
