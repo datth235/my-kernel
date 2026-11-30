@@ -8,5 +8,6 @@ void putchar(char c);
 void print(const char *s);
 void set_color(uint8_t color);
 void set_cursor(int row, int col);
+void print_dec(uint32_t num);
 
 #endif

@@ -1,14 +1,24 @@
-/* kernel.c – in lời chào ra màn hình */
 #include "vga.h"
 #include <stdint.h>
 
+struct info{
+    uint32_t flags;
+    uint32_t mem_lower;
+    uint32_t mem_upper;
+};
 
-void kernel(void){ /* tên khớp với "call kernel" trong boot.s */
+void kernel(uint32_t magic, struct info* multiboot_info){ /* tên khớp với "call kernel" trong boot.s */
     clear();
-    for(int i = 0; i < 75; i++){
-        putchar('a');
+    print("Magic numbers: ");
+    print_dec(magic);
+    print("\n");
+    if((multiboot_info->flags & 2) == 0){
+        print("Can not read RAM!");
     }
-    print("anh dat dep trai\n");
-    set_cursor(5, 3);
-    print("nguyen thanh dat");
+    else{
+        uint32_t ram = (1024 + multiboot_info->mem_upper) / 1024;
+        print("RAM: ");
+        print_dec(ram);
+        print(" MB");
+    }
 }

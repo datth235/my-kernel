@@ -48,3 +48,22 @@ void set_cursor(int row, int col){
     cur_row = (row % VGA_HEIGHT + VGA_HEIGHT) % VGA_HEIGHT;
     cur_col = (col % VGA_WIDTH + VGA_WIDTH) % VGA_WIDTH;
 }
+
+void print_dec(uint32_t num){
+    if(num == 0){
+        putchar('0');
+        return;
+    }
+    char text[20];
+    int cnt = 1;
+    while(num != 0){
+        text[cnt] = num % 10 + '0';
+        num /= 10;
+        cnt++;
+    }
+    cnt--;
+    while(cnt >= 1){
+        putchar(text[cnt]);
+        cnt--;
+    }
+}
