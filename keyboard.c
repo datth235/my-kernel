@@ -61,6 +61,7 @@ static const char text_shift[128] = {
 };
 
 static bool shift = false;
+static bool caplocks = false;
 
 char getchar(void){
     while(true){
@@ -77,9 +78,23 @@ char getchar(void){
         }
 
         if(scancode & 0x80) continue;
-        if(shift && text_shift[scancode]) return text_shift[scancode];
-        else if(text[scancode]) return text[scancode];
-        else continue;
+
+        else if(scancode == 0x3A || scancode == 0xBA){
+            caplocks = !caplocks;
+            continue;
+        }
+        
+        bool is_letter = (scancode >= 0x10 && scancode <= 0x19)    // q..p
+                      || (scancode >= 0x1E && scancode <= 0x26)    // a..l
+                      || (scancode >= 0x2C && scancode <= 0x32);   // z..m
+
+        bool upper = shift; 
+        if(is_letter) upper = (shift != caplocks); 
+
+        char c = upper ? text_shift[scancode] : text[scancode];
+
+        if(c == 0) continue;
+        return c;
     }
     return '\0';
 }
