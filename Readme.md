@@ -1,4 +1,4 @@
-# DAT'S OS
+# My kernel
 
 Kernel đơn giản viết bằng C và Assembly x86 (32 bit), khởi động bằng GRUB
 theo chuẩn Multiboot. Dự án phục vụ việc học môn Hệ điều hành.
