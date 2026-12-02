@@ -1,13 +1,7 @@
 #include "keyboard.h"
+#include "vga.h"
 #include "io.h"
 
-/*
- * Bảng tra Scancode Set 1 (mã NHẤN phím) -> ký tự ASCII.
- *   - Chỉ số mảng = scancode, giá trị = ký tự.
- *   - Ô không được ghi (Esc, Ctrl, Shift, Alt, Caps Lock, F1..F10, ...) tự động = 0
- *     -> nghĩa là "phím này không in ra ký tự".
- *   - Tab (0x0F) và Backspace (0x0E) tạm để 0: putchar chưa biết xử lý '\t' và '\b'.
- */
 static const char text[128] = {
     /* Hàng số */
     [0x02] = '1', [0x03] = '2', [0x04] = '3', [0x05] = '4', [0x06] = '5',
@@ -62,11 +56,27 @@ static const char text_shift[128] = {
 
 static bool shift = false;
 static bool caplocks = false;
+bool extended = false;
 
 char getchar(void){
     while(true){
         if((inb(0x64) & 1) == 0) continue; //chưa có phím ấn
         uint8_t scancode = inb(0x60);
+
+        if(scancode == 0xE0){
+            extended = true;
+            continue;
+        }
+
+        if(extended){
+            if(scancode == 0x48) set_cursor(get_row() - 1, get_col());
+            else if(scancode == 0x50) set_cursor(get_row() + 1, get_col());
+            else if(scancode == 0x4B) set_cursor(get_row(), get_col() - 1);
+            else if(scancode == 0x4D) set_cursor(get_row(), get_col() + 1);
+            extended = false;
+            continue;
+        }
+
         if(scancode == 0x2A || scancode == 0x36){
             shift = true;
             continue;
@@ -79,7 +89,7 @@ char getchar(void){
 
         if(scancode & 0x80) continue;
 
-        else if(scancode == 0x3A || scancode == 0xBA){
+        else if(scancode == 0x3A){
             caplocks = !caplocks;
             continue;
         }

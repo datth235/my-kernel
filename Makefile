@@ -30,7 +30,7 @@ myos.iso: myos.bin isodir/boot/grub/grub.cfg
 
 # ===== Tiện ích =====
 run: myos.iso
-	qemu-system-i386 -cdrom myos.iso
+	qemu-system-i386 -m 2048 -cdrom myos.iso
 
 clean:
 	rm -f *.o myos.bin myos.iso isodir/boot/myos.bin

@@ -11,6 +11,14 @@ static uint8_t cur_color_display = 0x17;  /* màu màn hình hiện tại    */
 static uint8_t cur_color_char = 0x1F;
 static uint8_t col_hist[VGA_HEIGHT];
 
+uint8_t get_row(void){
+    return cur_row;
+}
+
+uint8_t get_col(void){
+    return cur_col;
+}
+
 static void scroll(void){
     for(int i = 0; i < VGA_HEIGHT - 1; i++){
         for(int j = 0; j < VGA_WIDTH; j++){
@@ -19,9 +27,9 @@ static void scroll(void){
         col_hist[i] = col_hist[i + 1];
     }
     cur_row = VGA_HEIGHT - 1;
+    col_hist[cur_row] = 0;
     for(int j = 0; j < VGA_WIDTH; j++){
         *(VGA + (cur_row * VGA_WIDTH + j)) = 0x20 | (cur_color_display << 8);
-        col_hist[cur_row] = 0;
     }
     cur_col = 0;
 }
@@ -97,6 +105,14 @@ void set_color(uint8_t color){
 }
 
 void set_cursor(int row, int col){
+    if(col < 0){
+        col = VGA_WIDTH - 1;
+        row--;
+    }
+    else if(col >= VGA_WIDTH){
+        col = 0;
+        row++;
+    }
     cur_row = (row % VGA_HEIGHT + VGA_HEIGHT) % VGA_HEIGHT;
     cur_col = (col % VGA_WIDTH + VGA_WIDTH) % VGA_WIDTH;
     update_cursor();
