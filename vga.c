@@ -9,16 +9,19 @@ static uint8_t cur_row = 0;     /* dòng hiện tại   */
 static uint8_t cur_col = 0;     /* cột hiện tại    */
 static uint8_t cur_color_display = 0x17;  /* màu màn hình hiện tại    */
 static uint8_t cur_color_char = 0x1F;
+static uint8_t col_hist[VGA_HEIGHT];
 
-void scroll(void){
+static void scroll(void){
     for(int i = 0; i < VGA_HEIGHT - 1; i++){
         for(int j = 0; j < VGA_WIDTH; j++){
             *(VGA + (i * VGA_WIDTH + j)) = *(VGA + ((i + 1) * VGA_WIDTH + j));
         }
+        col_hist[i] = col_hist[i + 1];
     }
     cur_row = VGA_HEIGHT - 1;
     for(int j = 0; j < VGA_WIDTH; j++){
         *(VGA + (cur_row * VGA_WIDTH + j)) = 0x20 | (cur_color_display << 8);
+        col_hist[cur_row] = 0;
     }
     cur_col = 0;
 }
@@ -38,6 +41,7 @@ void clear(void){
         for(int c = 0; c < VGA_WIDTH; c++){
             *(VGA + (r * VGA_WIDTH + c)) = 0x20 | (cur_color_display << 8);
         }
+        col_hist[r] = 0;
     }
     cur_row = 0;
     cur_col = 0;
@@ -48,8 +52,9 @@ void putchar(char c){
     if(c == '\b'){
         if(cur_row == 0 && cur_col == 0) return;
         if(cur_col == 0){
-            cur_col = VGA_WIDTH - 1;
             cur_row--;
+            cur_col = col_hist[cur_row];
+            if(cur_col >= VGA_WIDTH) cur_col = VGA_WIDTH - 1;
         }
         else{
             cur_col--;
@@ -59,11 +64,12 @@ void putchar(char c){
         return;
     }
     if(c == '\n'){
+        col_hist[cur_row] = cur_col;
         if(cur_row == VGA_HEIGHT - 1){
             scroll();
             update_cursor();
             return;
-        } 
+        }
         cur_row++;
         cur_col = 0;
         update_cursor();
@@ -71,11 +77,12 @@ void putchar(char c){
     }
     *(VGA + (cur_row * VGA_WIDTH + cur_col)) = (uint8_t)c | (cur_color_char << 8);
     cur_col++;
+    col_hist[cur_row] = cur_col;
     if(cur_col >= VGA_WIDTH){
         cur_row++;
         if(cur_row >= VGA_HEIGHT) scroll();
         cur_col = cur_col % VGA_WIDTH;
-    }
+    }  
     update_cursor();
 }
 
