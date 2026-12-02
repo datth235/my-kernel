@@ -10,6 +10,19 @@ static uint8_t cur_col = 0;     /* cột hiện tại    */
 static uint8_t cur_color_display = 0x17;  /* màu màn hình hiện tại    */
 static uint8_t cur_color_char = 0x1F;
 
+void scroll(void){
+    for(int i = 0; i < VGA_HEIGHT - 1; i++){
+        for(int j = 0; j < VGA_WIDTH; j++){
+            *(VGA + (i * VGA_WIDTH + j)) = *(VGA + ((i + 1) * VGA_WIDTH + j));
+        }
+    }
+    cur_row = VGA_HEIGHT - 1;
+    for(int j = 0; j < VGA_WIDTH; j++){
+        *(VGA + (cur_row * VGA_WIDTH + j)) = 0x20 | (cur_color_display << 8);
+    }
+    cur_col = 0;
+}
+
 static void update_cursor(void){
     uint16_t pos = cur_row * VGA_WIDTH + cur_col;
 
@@ -35,7 +48,7 @@ void putchar(char c){
     if(c == '\b'){
         if(cur_row == 0 && cur_col == 0) return;
         if(cur_col == 0){
-            cur_col = 79;
+            cur_col = VGA_WIDTH - 1;
             cur_row--;
         }
         else{
@@ -45,14 +58,9 @@ void putchar(char c){
         update_cursor();
         return;
     }
-    if(cur_row >= VGA_HEIGHT){
-        cur_row = VGA_HEIGHT;
-        cur_col = 0;
-        update_cursor();
-        return;
-    }
     if(c == '\n'){
         if(cur_row == VGA_HEIGHT - 1){
+            scroll();
             update_cursor();
             return;
         } 
@@ -65,6 +73,7 @@ void putchar(char c){
     cur_col++;
     if(cur_col >= VGA_WIDTH){
         cur_row++;
+        if(cur_row >= VGA_HEIGHT) scroll();
         cur_col = cur_col % VGA_WIDTH;
     }
     update_cursor();
