@@ -12,14 +12,17 @@ all: myos.iso
 boot.o: boot.s
 	$(AS) $(ASFLAGS) boot.s -o boot.o
 
-vga.o: vga.h vga.c
+vga.o: vga.h vga.c io.h
 	$(CC)  $(CFLAGS) -c vga.c -o vga.o
 
-kernel.o: kernel.c vga.h
+keyboard.o: keyboard.h keyboard.c io.h
+	$(CC) $(CFLAGS) -c keyboard.c -o keyboard.o
+
+kernel.o: kernel.c vga.h keyboard.h
 	$(CC) $(CFLAGS) -c kernel.c -o kernel.o
 
-myos.bin: boot.o vga.o kernel.o linker.ld
-	$(LD) $(LDFLAGS) -o myos.bin boot.o vga.o kernel.o
+myos.bin: boot.o vga.o keyboard.o kernel.o linker.ld
+	$(LD) $(LDFLAGS) -o myos.bin boot.o vga.o keyboard.o kernel.o
 
 myos.iso: myos.bin isodir/boot/grub/grub.cfg
 	cp myos.bin isodir/boot/myos.bin

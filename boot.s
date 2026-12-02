@@ -34,7 +34,6 @@ stack_top:      /*địa chỉ bắt đầu chia hết cho 16 (gcc yêu cầu)*/
 _start:
     mov $stack_top, %esp
     push %ebx
-    push %eax 
     call kernel         
 
     cli

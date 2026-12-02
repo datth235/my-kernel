@@ -1,4 +1,5 @@
 #include "vga.h"
+#include "keyboard.h"
 #include <stdint.h>
 
 struct info{
@@ -7,12 +8,9 @@ struct info{
     uint32_t mem_upper;
 };
 
-void kernel(uint32_t magic, struct info* multiboot_info){ /* tên khớp với "call kernel" trong boot.s */
+void kernel(struct info* multiboot_info){ /* tên khớp với "call kernel" trong boot.s */
     clear();
-    print("Magic numbers: ");
-    print_dec(magic);
-    print("\n");
-    if((multiboot_info->flags & 2) == 0){
+    if((multiboot_info->flags & 1) == 0){
         print("Can not read RAM!");
     }
     else{
@@ -20,5 +18,9 @@ void kernel(uint32_t magic, struct info* multiboot_info){ /* tên khớp với "
         print("RAM: ");
         print_dec(ram);
         print(" MB");
+    }
+    print("\nWelcome to my kernel\n");
+    while(true){
+        putchar(getchar());
     }
 }
