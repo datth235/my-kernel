@@ -1,5 +1,6 @@
 #include "vga.h"
 #include "keyboard.h"
+#include "io.h"
 #include <stdint.h>
 
 struct info{
@@ -8,20 +9,110 @@ struct info{
     uint32_t mem_upper;
 };
 
-void kernel(struct info* multiboot_info){
-    clear();
+static char buf[65];
+static int len = 0;
+static const uint8_t palette[] = {0x1F, 0x1E, 0x1B, 0x1A};
+static uint8_t color_idx = 0;
+
+static bool streq(const char *s1, const char *s2){
+    int i = 0;
+    while(s1[i] != '\0' && s2[i] != '\0'){
+        if(s1[i] != s2[i]) return false;
+        i++;
+    }
+    return s1[i] == s2[i];
+}
+
+static bool starts_with(const char *s, const char *prefix){
+    int i = 0;
+    while(prefix[i] != '\0'){
+        if(s[i] != prefix[i]) return false;
+        i++;
+    }
+    return true;
+}
+
+static void print_ram_info(struct info *multiboot_info){
     if((multiboot_info->flags & 1) == 0){
-        print("Can not read RAM!");
+        print("Can not read RAM!\n");
     }
     else{
         uint32_t ram = (1024 + multiboot_info->mem_upper) / 1024;
         print("RAM: ");
         print_dec(ram);
-        print(" MiB");
+        print(" MiB\n");
     }
-    print("\nWelcome to my kernel\n");
+}
+
+static void run_command(struct info *multiboot_info){
+    if(len == 0) return;
+
+    if(streq(buf, "help")){
+        print("Commands: help, mem, about, echo <msg>, color, clear, reboot\n");
+    }
+    else if(streq(buf, "mem")){
+        print_ram_info(multiboot_info);
+    }
+    else if(streq(buf, "about")){
+        print("DTK Kernel - x86 32-bit (GRUB Multiboot)\n");
+        print("Author: Nguyen Thanh Dat\n");
+        print("Co-author: Bui Viet Thai, Tran Xuan Kien\n");
+    }
+    else if(streq(buf, "echo")){
+        putchar('\n');
+    }
+    else if(starts_with(buf, "echo ")){
+        print(buf + 5);
+        putchar('\n');
+    }
+    else if(streq(buf, "color")){
+        color_idx = (color_idx + 1) % 4;
+        set_color(palette[color_idx]);
+        print("Text color changed!\n");
+    }
+    else if(streq(buf, "clear")){
+        clear();
+    }
+    else if(streq(buf, "reboot")){
+        print("Rebooting...\n");
+        outb(0x64, 0xFE);
+    }
+    else{
+        print("Unknown command: ");
+        print(buf);
+        print(" (type 'help')\n");
+    }
+}
+
+void kernel(struct info* multiboot_info){
+    clear();
+    print_ram_info(multiboot_info);
+    print("Welcome to my kernel\n");
     print("Author: Nguyen Thanh Dat\nCo-author: Bui Viet Thai, Tran Xuan Kien\n");
+    print("Type 'help' for available commands.\n\n");
+    print("DTK-kernel > ");
+
     while(true){
-        putchar(getchar());
+        char c = getchar();
+        if(c == '\b'){
+            if(len > 0){
+                len--;
+                putchar('\b');
+            }
+            continue;
+        }
+        if(c == '\n'){
+            putchar('\n');
+            buf[len] = '\0';
+            run_command(multiboot_info);
+            len = 0;
+            print("DTK-kernel > ");
+            continue;
+        }
+        if(len < 64){
+            buf[len] = c;
+            len++;
+            putchar(c);
+        }
     }
 }
