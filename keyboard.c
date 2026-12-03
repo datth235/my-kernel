@@ -1,6 +1,10 @@
 #include "keyboard.h"
 #include "vga.h"
 #include "io.h"
+#include "kstring.h"
+
+extern char buf[2001];
+extern int cursor_idx;
 
 static const char text[128] = {
     /* Hàng số */
@@ -69,11 +73,21 @@ char getchar(void){
         }
 
         if(extended){
-            if(scancode == 0x48) set_cursor(get_row() - 1, get_col());
-            else if(scancode == 0x50) set_cursor(get_row() + 1, get_col());
-            else if(scancode == 0x4B) set_cursor(get_row(), get_col() - 1);
-            else if(scancode == 0x4D) set_cursor(get_row(), get_col() + 1);
             extended = false;
+            int len_buf = get_length(buf);
+            if(len_buf == 0) continue;
+            if(scancode == 0x4B){
+                if(cursor_idx > 0){
+                    cursor_idx--;
+                    set_cursor(get_row(), get_col() - 1);
+                }
+            }
+            else if(scancode == 0x4D){
+                if(cursor_idx < len_buf){
+                    cursor_idx++;
+                    set_cursor(get_row(), get_col() + 1);
+                }
+            }
             continue;
         }
 

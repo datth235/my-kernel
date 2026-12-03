@@ -1,7 +1,10 @@
 #include "vga.h"
 #include "keyboard.h"
 #include "io.h"
+#include "kstring.h"
 #include <stdint.h>
+
+char buf[2001];
 
 struct info{
     uint32_t flags;
@@ -9,28 +12,10 @@ struct info{
     uint32_t mem_upper;
 };
 
-static char buf[65];
+int cursor_idx = 0;
 static int len = 0;
 static const uint8_t palette[] = {0x1F, 0x1E, 0x1B, 0x1A};
 static uint8_t color_idx = 0;
-
-static bool streq(const char *s1, const char *s2){
-    int i = 0;
-    while(s1[i] != '\0' && s2[i] != '\0'){
-        if(s1[i] != s2[i]) return false;
-        i++;
-    }
-    return s1[i] == s2[i];
-}
-
-static bool starts_with(const char *s, const char *prefix){
-    int i = 0;
-    while(prefix[i] != '\0'){
-        if(s[i] != prefix[i]) return false;
-        i++;
-    }
-    return true;
-}
 
 static void print_ram_info(struct info *multiboot_info){
     if((multiboot_info->flags & 1) == 0){
@@ -91,28 +76,57 @@ void kernel(struct info* multiboot_info){
     print("Author: Nguyen Thanh Dat\nCo-author: Bui Viet Thai, Tran Xuan Kien\n");
     print("Type 'help' for available commands.\n\n");
     print("DTK-kernel > ");
-
+    buf[0] = '\0';
     while(true){
         char c = getchar();
         if(c == '\b'){
-            if(len > 0){
+            if(cursor_idx > 0){
+                for(int i = cursor_idx - 1; i < len - 1; i++){
+                    buf[i] = buf[i + 1];
+                }
                 len--;
+                cursor_idx--;
+                buf[len] = '\0';
                 putchar('\b');
+                for(int i = cursor_idx; i < len; i++){
+                    putchar(buf[i]);
+                }
+                putchar(' ');
+                for(int i = cursor_idx; i <= len; i++){
+                    set_cursor(get_row(), get_col() - 1);
+                }
             }
             continue;
         }
         if(c == '\n'){
+            while(cursor_idx < len){
+                cursor_idx++;
+                set_cursor(get_row(), get_col() + 1);
+            }
             putchar('\n');
             buf[len] = '\0';
             run_command(multiboot_info);
             len = 0;
+            cursor_idx = 0;
+            buf[0] = '\0';
             print("DTK-kernel > ");
             continue;
         }
-        if(len < 64){
-            buf[len] = c;
+        if(len < 2000){
+            for(int i = len; i > cursor_idx; i--){
+                buf[i] = buf[i - 1];
+            }
+            buf[cursor_idx] = c;
             len++;
+            cursor_idx++;
+            buf[len] = '\0';
             putchar(c);
+            for(int i = cursor_idx; i < len; i++){
+                putchar(buf[i]);
+            }
+            for(int i = cursor_idx; i < len; i++){
+                set_cursor(get_row(), get_col() - 1);
+            }
         }
     }
 }
