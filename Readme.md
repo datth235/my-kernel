@@ -40,3 +40,4 @@ theo chuẩn Multiboot. Dự án phục vụ việc học môn Hệ điều hàn
 # Authors
 1. Nguyen Thanh Dat 
 2. Bui Viet Thai 
+3. Tran Xuan Kien
