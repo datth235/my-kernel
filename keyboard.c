@@ -2,6 +2,7 @@
 #include "vga.h"
 #include "io.h"
 #include "kstring.h"
+#include "mouse.h"
 
 extern char buf[2001];
 extern int cursor_idx;
@@ -63,10 +64,14 @@ static bool caplocks = false;
 bool extended = false;
 
 char getchar(void){
-    while(true){
-        if((inb(0x64) & 1) == 0) continue; //chưa có phím ấn
+    while(true){   
+        uint8_t bit = inb(0x64);
+        if((bit & 1) == 0) continue; //chưa có phím ấn
         uint8_t scancode = inb(0x60);
-
+        if((bit & 32) != 0){
+            if(doc_goi(scancode) == 1) mouse_update();
+            continue;
+        }
         if(scancode == 0xE0){
             extended = true;
             continue;

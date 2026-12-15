@@ -160,3 +160,13 @@ void print_hex(uint32_t num){
         cnt--;
     }
 }
+
+void dao_mau_o(int hang, int cot){
+    uint16_t o = *(VGA + (hang * VGA_WIDTH + cot));   // đọc ô ra
+    uint8_t chu = o & 0xFF;          // lấy 8 bit thấp: chữ
+    uint8_t mau = o >> 8;            // lấy 8 bit cao: màu
+    uint8_t nen   = mau >> 4;        // lấy 4 bit cao: màu nền
+    uint8_t mau_chu = mau & 0x0F;    // lấy 4 bit thấp: màu chữ
+    uint8_t mau_moi = (mau_chu << 4) | nen;// đổi nền chữ        
+    *(VGA + (hang * VGA_WIDTH + cot)) = chu | (mau_moi << 8);   // ghi ô trở lại
+}

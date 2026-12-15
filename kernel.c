@@ -2,7 +2,9 @@
 #include "keyboard.h"
 #include "io.h"
 #include "kstring.h"
+#include "mouse.h"
 #include <stdint.h>
+#include "input.h"
 
 char buf[2001];
 
@@ -55,6 +57,21 @@ static void run_command(struct info *multiboot_info){
         set_color(palette[color_idx]);
         print("Text color changed!\n");
     }
+    else if (streq(buf, "mouse")){
+        mouse_test();
+    }
+    else if (streq(buf, "chuot")){
+        print("Chuot mode (right click to exit)\n");
+        while (1){
+            input_xu_ly();
+            if(mouse_bam_phai() == 1) break;   
+        }
+        while (1){
+            input_xu_ly();
+            if(mouse_bam_phai() == 0) break;                  
+        }
+        mouse_thoat();                      
+    }
     else if(streq(buf, "clear")){
         clear();
     }
@@ -75,6 +92,7 @@ void kernel(struct info* multiboot_info){
     print("Welcome to my kernel\n");
     print("Author: Nguyen Thanh Dat\nCo-author: Bui Viet Thai, Tran Xuan Kien\n");
     print("Type 'help' for available commands.\n\n");
+    mouse_init();
     print("DTK-kernel > ");
     buf[0] = '\0';
     while(true){
