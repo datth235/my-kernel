@@ -36,3 +36,8 @@ theo chuẩn Multiboot. Dự án phục vụ việc học môn Hệ điều hàn
 
 - Multiboot Specification 0.6.96 (GNU GRUB)
 - Silberschatz, Galvin, Gagne, Operating System Concepts, 10th ed.
+
+# Authors
+1. Nguyen Thanh Dat 
+2. Bui Viet Thai 
+3. Tran Xuan Kien
